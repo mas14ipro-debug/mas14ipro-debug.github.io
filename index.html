@@ -1,115 +1,138 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ms">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mas1 CAD Pro Helper</title>
-<style>
-  body { font-family: Arial, sans-serif; background: #121212; color: #f0f0f0; margin: 0; padding: 16px; }
-  h1 { color: #f5a623; font-size: 20px; text-align: center; margin-bottom: 12px; }
-  .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
-  .tab { flex: 1; padding: 10px; background: #222; border: 1px solid #444; color: #fff; text-align: center; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; }
-  .tab.active { background: #7b3fe4; border-color: #9b6ef3; }
-  .card { background: #1e1e1e; padding: 14px; border-radius: 8px; border: 1px solid #333; margin-bottom: 12px; }
-  input, select { width: 100%; padding: 10px; margin: 6px 0 12px; background: #2a2a2a; border: 1px solid #444; color: #fff; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
-  .cmd-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2e2e2e; font-size: 14px; }
-  .cmd-key { color: #f5a623; font-weight: bold; }
-  .result { background: #261c3a; padding: 12px; border-radius: 6px; color: #d8b4fe; font-weight: bold; text-align: center; margin-top: 8px; }
-  footer { text-align: center; font-size: 12px; color: #888; margin-top: 20px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mas1 CAD Pro Helper - Utiliti AutoCAD & Kejuruteraan</title>
+  <!-- Pi Network SDK -->
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #5b2c6f;
+      font-size: 22px;
+      text-align: center;
+    }
+    .status-box {
+      background: #eef7ee;
+      border-left: 4px solid #28a745;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    button {
+      background-color: #5b2c6f;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    button:hover {
+      background-color: #4a235a;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    .result {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #1f618d;
+    }
+  </style>
 </head>
 <body>
-<h1>Mas1 CAD Pro Helper</h1>
-<div class="tabs">
-  <div class="tab active" onclick="showTab('cmd', this)">CAD Commands</div>
-  <div class="tab" onclick="showTab('scale', this)">Scale & Text</div>
-  <div class="tab" onclick="showTab('unit', this)">M&E / Civil Units</div>
-</div>
+  <div class="container">
+    <h1>Mas1 CAD Pro Helper</h1>
+    <div id="pi-status" class="status-box">Menyambung ke Pi Network...</div>
 
-<div id="cmd" class="card">
-  <input type="text" id="searchCmd" placeholder="Search command (e.g. Line, Trim, Offset)..." onkeyup="filterCmd()">
-  <div id="cmdList"></div>
-</div>
+    <!-- Kalkulator Kecerunan (Slope) -->
+    <div class="card">
+      <h3>Kalkulator Nisbah Kecerunan (Slope / Ramp)</h3>
+      <label>Ketinggian / Rise (mm):</label>
+      <input type="number" id="rise" placeholder="Contoh: 1000">
+      <label>Jarak Mendatar / Run (mm):</label>
+      <input type="number" id="run" placeholder="Contoh: 1732">
+      <button onclick="kiraSlope()">Kira Sudut (°)</button>
+      <div id="hasil-slope" class="result"></div>
+    </div>
 
-<div id="scale" class="card" style="display:none;">
-  <label>Drawing Scale (1 : X)</label>
-  <input type="number" id="scaleVal" value="100" oninput="calcScale()">
-  <label>Desired Plotted Text Height (mm)</label>
-  <input type="number" id="textMm" value="2.5" step="0.1" oninput="calcScale()">
-  <div class="result" id="scaleRes">Model Space Text Height: 250 mm</div>
-</div>
+    <!-- Rujukan Pantas Shortform AutoCAD -->
+    <div class="card">
+      <h3>Shortform Pantas AutoCAD</h3>
+      <ul>
+        <li><b>L</b> - Line</li>
+        <li><b>PL</b> - Polyline</li>
+        <li><b>O</b> - Offset</li>
+        <li><b>TR</b> - Trim</li>
+        <li><b>EX</b> - Extend</li>
+        <li><b>M</b> - Move</li>
+        <li><b>CO</b> - Copy</li>
+        <li><b>RO</b> - Rotate</li>
+        <li><b>MI</b> - Mirror</li>
+        <li><b>DI</b> - Distance</li>
+      </ul>
+    </div>
+  </div>
 
-<div id="unit" class="card" style="display:none;">
-  <label>Value</label>
-  <input type="number" id="unitVal" value="1" oninput="calcUnit()">
-  <label>Conversion Type</label>
-  <select id="unitType" onchange="calcUnit()">
-    <option value="mm_m">Millimeters (mm) to Meters (m)</option>
-    <option value="m_mm">Meters (m) to Millimeters (mm)</option>
-    <option value="ft_m">Feet (ft) to Meters (m)</option>
-    <option value="m_ft">Meters (m) to Feet (ft)</option>
-    <option value="kw_hp">Kilowatts (kW) to Horsepower (HP)</option>
-    <option value="bar_psi">Bar to PSI</option>
-  </select>
-  <div class="result" id="unitRes">Result: 0.001 m</div>
-</div>
+  <script>
+    // Inisialisasi Pi SDK (Mainnet)
+    const Pi = window.Pi;
+    Pi.init({ version: "2.0", sandbox: false });
 
-<footer>Mas1 CAD Pro Helper • Powered by Pi Network</footer>
+    // Log masuk automatik untuk merekodkan Pioneer
+    async function sambungPi() {
+      const statusEl = document.getElementById("pi-status");
+      try {
+        const scopes = ['username'];
+        function onIncompletePaymentFound(payment) {}
+        const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+        statusEl.innerHTML = "✅ Berjaya disambungkan sebagai Pioneer: <b>@" + auth.user.username + "</b>";
+      } catch (err) {
+        statusEl.style.background = "#fff3cd";
+        statusEl.style.borderLeftColor = "#ffc107";
+        statusEl.innerHTML = "⚠️ Sila buka aplikasi ini menggunakan <b>Pi Browser</b> dan tekan <b>Allow</b>.";
+      }
+    }
 
-<script>
-const cmds = [
-  ["L", "LINE - Draw straight line segments"],
-  ["PL", "PLINE - Create 2D polyline"],
-  ["C", "CIRCLE - Create a circle"],
-  ["REC", "RECTANG - Create a rectangular polyline"],
-  ["TR", "TRIM - Trim objects to meet edges"],
-  ["EX", "EXTEND - Extend objects to meet edges"],
-  ["O", "OFFSET - Create concentric circles & parallel lines"],
-  ["M", "MOVE - Move objects a specified distance"],
-  ["CO", "COPY - Copy objects"],
-  ["RO", "ROTATE - Rotate objects around a base point"],
-  ["MI", "MIRROR - Create a mirrored copy of objects"],
-  ["SC", "SCALE - Enlarge or reduce selected objects"],
-  ["F", "FILLET - Round and fillet edges of objects"],
-  ["DI", "DIST - Measure distance and angle between two points"],
-  ["LA", "LAYER - Manage layers and layer properties"],
-  ["B", "BLOCK - Create a block definition"],
-  ["I", "INSERT - Insert a block or drawing"],
-  ["H", "HATCH - Fill an enclosed area with a hatch pattern"],
-  ["DIM", "DIMLINEAR - Create a linear dimension"],
-  ["PU", "PURGE - Remove unused items from drawing"]
-];
-function renderCmd(list) {
-  document.getElementById('cmdList').innerHTML = list.map(c => `<div class="cmd-item"><span class="cmd-key">${c[0]}</span><span>${c[1]}</span></div>`).join('');
-}
-function filterCmd() {
-  const q = document.getElementById('searchCmd').value.toLowerCase();
-  renderCmd(cmds.filter(c => c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q)));
-}
-function showTab(id, el) {
-  ['cmd','scale','unit'].forEach(t => document.getElementById(t).style.display = 'none');
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById(id).style.display = 'block';
-  el.classList.add('active');
-}
-function calcScale() {
-  const s = parseFloat(document.getElementById('scaleVal').value) || 0;
-  const h = parseFloat(document.getElementById('textMm').value) || 0;
-  document.getElementById('scaleRes').innerText = `Model Space Text Height: ${(s * h).toFixed(2)} mm`;
-}
-function calcUnit() {
-  const v = parseFloat(document.getElementById('unitVal').value) || 0;
-  const t = document.getElementById('unitType').value;
-  let res = "";
-  if(t==="mm_m") res = (v/1000) + " m";
-  if(t==="m_mm") res = (v*1000) + " mm";
-  if(t==="ft_m") res = (v*0.3048).toFixed(4) + " m";
-  if(t==="m_ft") res = (v/0.3048).toFixed(4) + " ft";
-  if(t==="kw_hp") res = (v*1.34102).toFixed(3) + " HP";
-  if(t==="bar_psi") res = (v*14.5038).toFixed(2) + " PSI";
-  document.getElementById('unitRes').innerText = "Result: " + res;
-}
-renderCmd(cmds);
-</script>
+    sambungPi();
+
+    // Fungsi Kalkulator
+    function kiraSlope() {
+      const rise = parseFloat(document.getElementById("rise").value);
+      const run = parseFloat(document.getElementById("run").value);
+      if (!rise || !run || run === 0) {
+        document.getElementById("hasil-slope").innerText = "Sila masukkan nilai Rise dan Run yang sah.";
+        return;
+      }
+      const sudut = Math.atan(rise / run) * (180 / Math.PI);
+      document.getElementById("hasil-slope").innerText = "Sudut Kecerunan: " + sudut.toFixed(2) + "°";
+    }
+  </script>
 </body>
 </html>
